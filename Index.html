@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CALCULATOR</title>
+
+    <style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#edf2f7;
+}
+
+.calculator{
+    width:380px;
+    background:#ffffff;
+    padding:25px;
+    border-radius:30px;
+    box-shadow:
+        0 15px 35px rgba(0,0,0,.12),
+        0 5px 15px rgba(0,0,0,.08);
+}
+
+.display-box{
+    margin-bottom:20px;
+}
+
+#display{
+    width:100%;
+    height:90px;
+    border:none;
+    outline:none;
+    background:#f7f9fc;
+    border-radius:20px;
+    padding:20px;
+    text-align:right;
+    font-size:42px;
+    color:#222;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.08);
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+button{
+    border:none;
+    height:70px;
+    border-radius:20px;
+    background:#f2f4f8;
+    font-size:24px;
+    cursor:pointer;
+    transition:.25s;
+    box-shadow:0 5px 10px rgba(0,0,0,.08);
+}
+
+button:hover{
+    transform:translateY(-3px);
+}
+
+button:active{
+    transform:scale(.95);
+}
+
+.operator{
+    background:#ff9500;
+    color:white;
+}
+
+.operator:hover{
+    background:#e68900;
+}
+
+.function{
+    background:#d1d5db;
+}
+
+.equals{
+    background:#34c759;
+    color:white;
+}
+
+.equals:hover{
+    background:#28a745;
+}
+
+.zero{
+    grid-column:span 2;
+}
+    </style>
+</head>
+
+<body>
+<body>
+
+    <div class="calculator">
+
+        <div class="display-box">
+            <input type="text" id="display" value="0" readonly>
+        </div>
+
+        <div class="buttons">
+
+            <button class="function" onclick="clearAll()">AC</button>
+            <button class="function" onclick="backspace()">⌫</button>
+            <button class="function" onclick="appendValue('%')">%</button>
+            <button class="operator" onclick="appendValue('/')">÷</button>
+
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('*')">×</button>
+
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="operator" onclick="appendValue('-')">−</button>
+
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+
+            <button class="zero" onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+
+        </div>
+
+    </div>
+
+</body>
+
+    <script>
+const display = document.getElementById("display");
+
+// Add numbers/operators
+function appendValue(value) {
+
+    if (display.value === "0" || display.value === "Error") {
+        display.value = value;
+    } else {
+        display.value += value;
+    }
+
+}
+
+// Clear everything
+function clearAll() {
+    display.value = "0";
+}
+
+// Backspace
+function backspace() {
+
+    if (display.value.length <= 1 || display.value === "Error") {
+        display.value = "0";
+    } else {
+        display.value = display.value.slice(0, -1);
+    }
+
+}
+
+// Calculate
+function calculate() {
+
+    try {
+
+        let expression = display.value
+            .replace(/÷/g, "/")
+            .replace(/×/g, "*");
+
+        let result = eval(expression);
+
+        if (result === undefined || isNaN(result)) {
+            display.value = "Error";
+        } else {
+            display.value = result;
+        }
+
+    } catch {
+
+        display.value = "Error";
+
+    }
+
+}
+
+// Keyboard Support
+document.addEventListener("keydown", function(event){
+
+    const key = event.key;
+
+    if(!isNaN(key)){
+        appendValue(key);
+    }
+
+    else if(key === "."){
+        appendValue(".");
+    }
+
+    else if(key === "+"){
+        appendValue("+");
+    }
+
+    else if(key === "-"){
+        appendValue("-");
+    }
+
+    else if(key === "*"){
+        appendValue("*");
+    }
+
+    else if(key === "/"){
+        appendValue("/");
+    }
+
+    else if(key === "%"){
+        appendValue("%");
+    }
+
+    else if(key === "Enter"){
+        event.preventDefault();
+        calculate();
+    }
+
+    else if(key === "Backspace"){
+        backspace();
+    }
+
+    else if(key === "Escape"){
+        clearAll();
+    }
+
+});
+    </script>
+
+</body>
+
+</html>
