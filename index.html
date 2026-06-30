@@ -145,18 +145,44 @@ button:active{
     <script>
 const display = document.getElementById("display");
 
-// Add numbers/operators
+const operators = ["+", "-", "*", "/", "%"];
+
+// Add numbers and operators
 function appendValue(value) {
 
-    if (display.value === "0" || display.value === "Error") {
-        display.value = value;
-    } else {
-        display.value += value;
+    if (display.value === "Error") {
+        display.value = "0";
     }
 
+    const lastChar = display.value.slice(-1);
+
+    // Replace starting 0
+    if (display.value === "0" && !operators.includes(value) && value !== ".") {
+        display.value = value;
+        return;
+    }
+
+    // Prevent multiple operators
+    if (operators.includes(value) && operators.includes(lastChar)) {
+        display.value = display.value.slice(0, -1) + value;
+        return;
+    }
+
+    // Prevent decimal after another decimal in same number
+    if (value === ".") {
+
+        let currentNumber = display.value.split(/[+\-*/%]/).pop();
+
+        if (currentNumber.includes(".")) {
+            return;
+        }
+
+    }
+
+    display.value += value;
 }
 
-// Clear everything
+// AC
 function clearAll() {
     display.value = "0";
 }
@@ -164,7 +190,12 @@ function clearAll() {
 // Backspace
 function backspace() {
 
-    if (display.value.length <= 1 || display.value === "Error") {
+    if (display.value === "Error") {
+        display.value = "0";
+        return;
+    }
+
+    if (display.value.length <= 1) {
         display.value = "0";
     } else {
         display.value = display.value.slice(0, -1);
@@ -172,22 +203,27 @@ function backspace() {
 
 }
 
-// Calculate
+// =
 function calculate() {
 
     try {
 
-        let expression = display.value
-            .replace(/÷/g, "/")
-            .replace(/×/g, "*");
+        let expression = display.value;
+
+        // Expression cannot end with an operator
+        if (operators.includes(expression.slice(-1)) || expression.endsWith(".")) {
+            display.value = "Error";
+            return;
+        }
 
         let result = eval(expression);
 
-        if (result === undefined || isNaN(result)) {
+        if (!isFinite(result) || isNaN(result)) {
             display.value = "Error";
-        } else {
-            display.value = result;
+            return;
         }
+
+        display.value = result;
 
     } catch {
 
@@ -198,48 +234,32 @@ function calculate() {
 }
 
 // Keyboard Support
-document.addEventListener("keydown", function(event){
+document.addEventListener("keydown", function (event) {
 
     const key = event.key;
 
-    if(!isNaN(key)){
+    if (key >= "0" && key <= "9") {
         appendValue(key);
     }
 
-    else if(key === "."){
+    else if (key === ".") {
         appendValue(".");
     }
 
-    else if(key === "+"){
-        appendValue("+");
+    else if (key === "+" || key === "-" || key === "*" || key === "/" || key === "%") {
+        appendValue(key);
     }
 
-    else if(key === "-"){
-        appendValue("-");
-    }
-
-    else if(key === "*"){
-        appendValue("*");
-    }
-
-    else if(key === "/"){
-        appendValue("/");
-    }
-
-    else if(key === "%"){
-        appendValue("%");
-    }
-
-    else if(key === "Enter"){
+    else if (key === "Enter") {
         event.preventDefault();
         calculate();
     }
 
-    else if(key === "Backspace"){
+    else if (key === "Backspace") {
         backspace();
     }
 
-    else if(key === "Escape"){
+    else if (key === "Escape" || key === "Delete") {
         clearAll();
     }
 
